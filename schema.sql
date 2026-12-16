@@ -16,6 +16,12 @@ CREATE TABLE IF NOT EXISTS sessions (
 CREATE TABLE IF NOT EXISTS mpin_attempts (
   phone TEXT PRIMARY KEY, attempts INTEGER NOT NULL, reset_at INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS mpin_recovery_challenges (
+  challenge_id TEXT PRIMARY KEY REFERENCES otp_challenges(id) ON DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS mpin_recovery_sessions (
+  token_hash TEXT PRIMARY KEY REFERENCES sessions(token_hash) ON DELETE CASCADE
+);
 CREATE TABLE IF NOT EXISTS purities (
   id TEXT PRIMARY KEY, metal TEXT NOT NULL CHECK (metal IN ('gold', 'silver')),
   label TEXT NOT NULL

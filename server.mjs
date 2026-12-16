@@ -38,7 +38,7 @@ export function createDemoServer(filename) {
   const routes = [];
   function route(method, path, handler, options = {}) {
     const parts = ('/v1' + path).slice(1).split('/');
-    routes.push({ method, parts, handler, public: options.public === true });
+    routes.push({ method, parts, handler, public: options.public === true, allowRecovery: options.allowRecovery === true });
   }
 
   route('GET', '/health', () => ({ status: 'ok', mode: 'demo' }), { public: true });
@@ -56,8 +56,8 @@ export function createDemoServer(filename) {
       assert(match, 404, 'Endpoint not found');
       const params = Object.fromEntries(match.parts.flatMap((part, index) =>
         part.startsWith(':') ? [[part.slice(1), parts[index]]] : []));
-      const user = match.public ? null : authenticate(req.headers.authorization);
       const body = await readBody(req);
+      const user = match.public ? null : authenticate(req.headers.authorization, match.allowRecovery);
       send(res, 200, match.handler({ user, params, body, url, req }));
     } catch (error) {
       req.resume();

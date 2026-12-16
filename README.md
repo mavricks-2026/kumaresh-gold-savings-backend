@@ -47,10 +47,13 @@ $backendNode = 'C:\Users\admin\.cache\codex-runtimes\codex-primary-runtime\depen
 
 All paths below are relative to `/v1`. Send JSON bodies as `application/json`. Send the session token using the Bearer authorization scheme on customer endpoints. Catalog and rate reads are public on the local listener.
 
+OTP verification allows five failed attempts across unexpired challenges for a phone. A resend replaces the current challenge while preserving that limit. MPIN sign-in retains its per-phone limit and also caps verification at 30 checks per minute per server process.
+
 | Operation | Endpoint and input |
 |---|---|
 | Sign in | `POST /auth/otp-challenges` with `phone` in international format. In demo mode the response returns `demoCode`. Verify it with `POST /auth/otp-challenges/{id}/verify` and `code`. Resend uses `POST /auth/otp-challenges/{id}/resend`. |
-| Set, use, or recover MPIN | `PUT /me/mpin` with `mpin` after OTP verification. `POST /auth/mpin/sign-in` accepts `phone` and `mpin`. `POST /auth/mpin/recovery` starts a new OTP challenge. |
+| Set, use, or recover MPIN | Set the first MPIN with `PUT /me/mpin` after OTP sign-in. `POST /auth/mpin/sign-in` accepts `phone` and `mpin`. To reset an existing MPIN, start at `POST /auth/mpin/recovery`, verify the OTP at the usual verification endpoint, and use the returned recovery token for `PUT /me/mpin`. The recovery token expires after 10 minutes. After the reset, use the new `token` and `expiresAt` returned by `PUT /me/mpin`. |
+| Sign out | `DELETE /me/session` with the current bearer token and an empty body. Returns HTTP 200 with `signedOut` set to `true`. Subsequent requests with that token return HTTP 401. Other sessions stay active. |
 | Review onboarding | `GET /me/profile`, `GET /me/onboarding`, and `POST /me/onboarding/profile/confirm`. `GET /me/kyc` reads status. Submit a sample using `POST /me/kyc/submissions` with `documentType` of `pan` or `aadhaar` and `useSample: true`, or call `POST /me/kyc/defer`. For bank details, use `GET /me/bank-account`, `PUT /me/bank-account` with `useSample: true`, or `POST /me/onboarding/bank/skip`. |
 | Find rates and schemes | `GET /metals/{metal}/rates` and `GET /metals/{metal}/savings/schemes`. Scheme details are available at `GET /metals/{metal}/savings/schemes/{id}`. Use `gold` or `silver` for `{metal}`. |
 | Quote a purchase or contribution | `POST /metals/{metal}/quotes` with integer `amountPaise` and `purpose` of `purchase` or `contribution`. For a purchase, supply a `purity` from the rates endpoint. For a contribution, supply a catalog `schemeId` or an existing `planId`. |
